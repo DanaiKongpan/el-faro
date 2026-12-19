@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "El Faro: An Offline-First Frugal AI Node Built from E-Waste"
+message: >-
+  If you use this software, data, or designs, please cite both the
+  ACM COMPASS '26 paper (for the concept) and this repository release
+  (for the specific result or artifact you used).
+type: software
+authors:
+  - given-names: Jose Daniel
+    family-names: Ruiz
+    orcid: "https://orcid.org/0009-0002-6206-3317"
+    affiliation: >-
+      University of Europe for Applied Sciences, Berlin;
+      Frugal AI Hub, Cambridge Judge Business School
+repository-code: "https://github.com/DanaiKongpan/el-faro"
+license: MIT
+keywords:
+  - frugal AI
+  - edge AI
+  - e-waste
+  - mesh networking
+  - quantized LLM
+  - offline-first
+  - digital divide
+  - passive cooling
+preferred-citation:
+  type: conference-paper
+  title: >-
+    El Faro: An Advanced Frugal AI Stack for Context-Driven Resilience —
+    Bridging the Digital Divide through E-Waste Repurposing and
+    Biomimetic Passive Cooling
+  authors:
+    - given-names: Jose Daniel
+      family-names: Ruiz
+      orcid: "https://orcid.org/0009-0002-6206-3317"
+  collection-title: >-
+    Proceedings of the ACM SIGCAS/SIGCHI Conference on Computing and
+    Sustainable Societies (COMPASS '26)
+  year: 2026
+  doi: "10.1145/3811242.3819995"

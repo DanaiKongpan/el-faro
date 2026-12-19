@@ -1,0 +1,2 @@
+date,node,enclosure,lid,ambient_c,load,cpu_idle_c,cpu_peak_c,fan_rpm,high_threshold_c,crit_threshold_c,notes
+2026-12-08,node2,none,closed,room,sustained inference,63,91,4200,86,100,"lid-closed stress test; exceeded 86C high repeatedly; stayed under 100C crit; enclosure must not be hermetic"

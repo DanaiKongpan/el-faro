@@ -1,0 +1,5 @@
+date,node,hardware,cpu,ram_gb,storage,model,quantization,num_predict,latency_cold_s,latency_warm_s,tokens_per_s,ram_peak_mb,tokens_generated,notes
+2026-08-10,node2,Dell Latitude E6420 (2011),Intel i7-2620M,8,HDD,moondream,4-bit,default,37.14,,10.30,2193,114,"cold start disk-dominated: 25.74s load + 10.74s inference"
+2026-08-23,node2,Dell Latitude E6420 (2011),Intel i7-2620M,8,HDD,elfaro3,4-bit,default,26,21,8.9,2193,178,"baseline num_ctx 2048"
+2026-08-23,node2,Dell Latitude E6420 (2011),Intel i7-2620M,8,HDD,elfaro3-fast,4-bit,150,21,17,9.2,2190,150,"num_ctx 1024"
+2026-08-23,node2,Dell Latitude E6420 (2011),Intel i7-2620M,8,HDD,elfaro3-mini,4-bit,80,12,9,9.5,2167,80,"DEPLOYMENT MODEL - output cap is the real latency lever"

@@ -1,0 +1,12 @@
+# El Faro backend — Python dependencies
+# NOTE: whisper (STT) is NOT here. On node #2 we use whisper.cpp (compiled C++),
+# not the Python openai-whisper package, because the Python version was too heavy
+# on 2011 hardware. main.py calls the whisper.cpp binary via subprocess.
+# If a new laptop is much more powerful and you prefer Python whisper, add
+# "openai-whisper" here and swap transcribe_audio() back — but the default is whisper.cpp.
+
+fastapi==0.115.0
+uvicorn[standard]==0.29.0
+httpx==0.27.0
+python-multipart==0.0.9
+pydantic==2.10.6

@@ -1,0 +1,35 @@
+{
+  "title": "El Faro: An Offline-First Frugal AI Node Built from E-Waste",
+  "description": "<p>Living, citable record of the El Faro project's empirical work: quantized multimodal AI inference on recycled laptops, a BATMAN-adv mesh network, passive clay cooling, and a local data commons for permanent-offline operation in low-connectivity and crisis contexts.</p><p>This repository is maintained around the fixed conference paper (ACM COMPASS '26, DOI 10.1145/3811242.3819995), which is the conceptual baseline. Each release archives a closed block of validated results (hardware, mesh, voice, thermal) so they can be cited in later papers, the thesis, and funding proposals.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Ruiz, Jose Daniel",
+      "orcid": "0009-0002-6206-3317",
+      "affiliation": "University of Europe for Applied Sciences, Berlin; Frugal AI Hub, Cambridge Judge Business School"
+    }
+  ],
+  "keywords": [
+    "frugal AI",
+    "edge AI",
+    "e-waste",
+    "mesh networking",
+    "BATMAN-adv",
+    "quantized LLM",
+    "offline-first",
+    "digital divide",
+    "passive cooling",
+    "appropriate technology"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1145/3811242.3819995",
+      "relation": "isDerivedFrom",
+      "resource_type": "publication-conferencepaper",
+      "scheme": "doi"
+    }
+  ],
+  "language": "eng"
+}

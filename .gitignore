@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets / certs (never commit the running node's keys)
+*.pem
+*.key
+cert.pem
+key.pem
+
+# Models and large binaries (archive on Zenodo, not in git)
+*.gguf
+*.bin
+*.tar.zst
+.ollama/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

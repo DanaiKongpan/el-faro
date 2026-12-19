@@ -1,0 +1,2 @@
+date,node_a,node_b,protocol,adapter,freq_mhz,mtu,hops,latency_ms,packet_loss_pct,throughput_mbps,notes
+2026-08-10,node1,node2,BATMAN-adv,AR9271,2412,1532,1,,,,"first validated 1-hop link; offline phone->AP->mesh->local inference end-to-end"
