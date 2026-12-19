@@ -1,5 +1,7 @@
 # El Faro
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25414637.svg)](https://doi.org/10.5281/zenodo.25414637)
+
 **An offline-first frugal AI node built from e-waste hardware.**
 
 El Faro runs quantized multimodal AI inference on recycled laptops, connects nodes
@@ -72,6 +74,8 @@ el-faro/
 - **The concept / framework** → cite the COMPASS '26 paper (DOI above).
 - **A specific validated result, dataset, or the system itself** → cite the matching
   release of this repository (its Zenodo DOI; see `CITATION.cff` and `CHANGELOG.md`).
+- **The repository in general (CV, always the latest version)** → cite the Zenodo
+  concept DOI [10.5281/zenodo.25414637](https://doi.org/10.5281/zenodo.25414637).
 
 ---
 
