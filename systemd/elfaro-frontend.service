@@ -1,0 +1,14 @@
+[Unit]
+Description=El Faro - HTTPS frontend server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/el-faro/elfaro
+ExecStart=/usr/bin/python3 serve_https.py
+Restart=always
+RestartSec=5
+User=el-faro
+
+[Install]
+WantedBy=multi-user.target

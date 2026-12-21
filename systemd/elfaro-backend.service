@@ -1,0 +1,15 @@
+[Unit]
+Description=El Faro - FastAPI backend (HTTPS)
+After=network.target elfaro-ollama.service
+Requires=elfaro-ollama.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/el-faro/elfaro
+ExecStart=/home/el-faro/elfaro/venv/bin/python3 main.py
+Restart=always
+RestartSec=5
+User=el-faro
+
+[Install]
+WantedBy=multi-user.target
