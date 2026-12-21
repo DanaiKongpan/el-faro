@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>El Faro — Offline Community AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111720;
+    --surface2: #192030;
+    --border: #1e2d44;
+    --accent: #00e5ff;
+    --accent2: #39ff7a;
+    --warn: #ffb830;
+    --text: #dce8f5;
+    --muted: #5a7a99;
+    --radius: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,14,20,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,229,255,0.3);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .tabs {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: 4px;
+    padding: 16px 32px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: var(--radius) var(--radius) 0 0;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    border-bottom: none;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    background: var(--surface);
+    border-color: var(--border);
+    border-bottom: 1px solid var(--surface);
+    margin-bottom: -1px;
+  }
+
+  .main {
+    position: relative;
+    z-index: 5;
+    display: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px;
+    gap: 24px;
+  }
+
+  .main.active { display: flex; }
+  #tab-chat.main { flex-direction: row; align-items: flex-start; }
+
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .model-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .model-chip.selected { border-color: var(--accent); color: var(--accent); }
+
+  .badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .badge.green {
+    background: rgba(57,255,122,0.1);
+    color: var(--accent2);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+  .stat-val { color: var(--text); }
+
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .messages {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    min-height: 340px;
+    max-height: 420px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 12px; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .avatar.ai {
+    background: rgba(0,229,255,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.3);
+  }
+
+  .avatar.user-av {
+    background: rgba(57,255,122,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(57,255,122,0.3);
+  }
+
+  .bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .msg.user .bubble {
+    background: rgba(57,255,122,0.08);
+    border-color: rgba(57,255,122,0.2);
+    text-align: right;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within { border-color: var(--accent); }
+
+  .input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+
+  .input-row input::placeholder { color: var(--muted); }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-accent { background: var(--accent); color: var(--bg); }
+  .btn-accent:hover { background: #33eeff; box-shadow: 0 0 16px rgba(0,229,255,0.4); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .mic-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+
+  .mic-btn:hover, .mic-btn.active {
+    border-color: var(--warn);
+    color: var(--warn);
+    box-shadow: 0 0 12px rgba(255,184,48,0.3);
+  }
+
+  #tab-agri.main { flex-direction: column; }
+
+  .agri-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .upload-zone:hover { border-color: var(--accent); background: rgba(0,229,255,0.03); }
+
+  .upload-icon { font-size: 36px; margin-bottom: 12px; }
+  .upload-label { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .upload-label span { color: var(--accent); }
+  #file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .diagnosis-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .tag.warn { border-color: var(--warn); color: var(--warn); }
+  .tag.ok { border-color: var(--accent2); color: var(--accent2); }
+
+  #tab-voice.main { flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; }
+
+  .voice-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .voice-ring {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .voice-ring::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,255,0.15);
+  }
+
+  .voice-ring::after {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,255,0.07);
+  }
+
+  .voice-ring.listening {
+    border-color: var(--warn);
+    box-shadow: 0 0 40px rgba(255,184,48,0.3);
+    animation: voicePulse 1s ease-in-out infinite;
+  }
+
+  @keyframes voicePulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .voice-ring .mic-icon { font-size: 48px; transition: all 0.3s; }
+
+  .voice-transcript {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    min-height: 70px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .voice-controls { display: flex; gap: 12px; }
+
+  .wave-bars { display: flex; align-items: center; gap: 3px; height: 30px; }
+
+  .bar {
+    width: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: wave 1.2s ease-in-out infinite;
+  }
+
+  .bar:nth-child(1) { animation-delay: 0s; }
+  .bar:nth-child(2) { animation-delay: 0.1s; }
+  .bar:nth-child(3) { animation-delay: 0.2s; }
+  .bar:nth-child(4) { animation-delay: 0.3s; }
+  .bar:nth-child(5) { animation-delay: 0.2s; }
+  .bar:nth-child(6) { animation-delay: 0.1s; }
+  .bar:nth-child(7) { animation-delay: 0s; }
+
+  @keyframes wave {
+    0%,100% { height: 4px; }
+    50% { height: 28px; }
+  }
+
+  .wave-hidden { opacity: 0; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .section-sub { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+
+  #preview-img {
+    width: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    max-height: 200px;
+    display: none;
+    border: 1px solid var(--border);
+  }
+
+  .typing-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: blink 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%,100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  .offline-badge {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(57,255,122,0.1);
+    border: 1px solid rgba(57,255,122,0.3);
+    color: var(--accent2);
+    letter-spacing: 1px;
+  }
+
+  .api-status {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .api-status.connected {
+    border-color: rgba(57,255,122,0.3);
+    background: rgba(57,255,122,0.1);
+    color: var(--accent2);
+  }
+  .api-status.disconnected {
+    border-color: rgba(255,107,107,0.3);
+    background: rgba(255,107,107,0.1);
+    color: #ff6b6b;
+  }
+  .error-text { color: #ff6b6b !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">EF</div>
+    <div>
+      <div class="logo-text">EL FARO</div>
+      <div class="logo-sub">Offline Community AI — Phase 1 Prototype</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="offline-badge">● OFFLINE</span>
+    <span class="api-status" id="api-status">○ CHECKING API...</span>
+    <div class="status-bar">
+      <div class="dot"></div>
+      <span>OLLAMA RUNNING</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('chat')">💬 Chat Assistant</button>
+  <button class="tab" onclick="switchTab('agri')">🌿 Crop Diagnosis</button>
+  <button class="tab" onclick="switchTab('voice')">🎙️ Voice Agent</button>
+</div>
+
+<!-- TAB: CHAT -->
+<div class="main active" id="tab-chat">
+  <div class="sidebar">
+    <div class="card">
+      <div class="card-label">Active Model</div>
+      <div class="model-chip selected">
+        <span>elfaro3 (moondream)</span>
+        <span class="badge">ACTIVE</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">System Stats</div>
+      <div class="stat-row"><span>Backend</span><span class="stat-val">Ollama (local)</span></div>
+      <div class="stat-row"><span>API</span><span class="stat-val" id="stat-api">checking…</span></div>
+      <div class="stat-row"><span>Mode</span><span class="stat-val" style="color:var(--accent2)">Offline</span></div>
+      <div class="stat-row"><span>Last latency</span><span class="stat-val" id="stat-latency">—</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Quick Topics</div>
+      <button class="btn btn-ghost" style="width:100%;text-align:left;margin-bottom:8px;font-size:11px;" onclick="setPrompt('How do I grow maize in dry soil conditions?')">🌽 Maize in dry soil</button>
+      <button class="btn btn-ghost" style="width:100%;text-align:left;margin-bottom:8px;font-size:11px;" onclick="setPrompt('Explain photosynthesis simply for a 10 year old')">📚 Photosynthesis (simple)</button>
+      <button class="btn btn-ghost" style="width:100%;text-align:left;font-size:11px;" onclick="setPrompt('What are signs of iron deficiency in tomato plants?')">🍅 Tomato deficiency</button>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="msg">
+        <div class="avatar ai">AI</div>
+        <div class="bubble">
+          Hello! I'm El Faro's offline assistant, powered by Ollama running locally on your device. No internet required.<br/><br/>
+          I can help with <strong style="color:var(--accent)">agriculture advice</strong>, <strong style="color:var(--accent2)">education questions</strong>, and crop diagnosis. What do you need today?
+        </div>
+      </div>
+    </div>
+    <div class="input-row">
+      <button class="mic-btn" id="mic-btn" title="Voice Input">🎙️</button>
+      <input type="text" id="chat-input" placeholder="Ask about farming, education, or anything local..." onkeydown="if(event.key==='Enter') sendMessage()"/>
+      <button class="btn btn-accent" id="send-btn" onclick="sendMessage()">SEND</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: AGRI -->
+<div class="main" id="tab-agri">
+  <div class="section-title">Crop Diagnosis — Visual AI</div>
+  <div class="section-sub">Upload a photo of your crop. The local vision model (elfaro3 / Moondream) will diagnose issues and suggest treatments — fully offline.</div>
+  <div class="agri-grid">
+    <div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept="image/*" onchange="handleImageUpload(event)"/>
+        <div class="upload-icon">📷</div>
+        <div class="upload-label">
+          Drop a crop photo here<br/>or <span>click to browse</span><br/><br/>
+          <small>Supports: JPG, PNG, WEBP</small>
+        </div>
+      </div>
+      <img id="preview-img" alt="Crop preview"/>
+    </div>
+    <div class="diagnosis-result" id="diagnosis-panel">
+      <div class="card-label">Diagnosis Result</div>
+      <div id="diagnosis-content" style="color:var(--muted);font-size:13px;line-height:1.7;">
+        No image uploaded yet. Upload a crop photo to get an AI-powered diagnosis using the local vision model.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: VOICE -->
+<div class="main" id="tab-voice">
+  <div class="voice-hub">
+    <div style="text-align:center;">
+      <div class="section-title">Offline Voice Agent</div>
+      <div class="section-sub">Powered by Whisper (STT) + Piper TTS — no internet needed</div>
+    </div>
+    <div class="voice-ring" id="voice-ring" onclick="toggleVoice()">
+      <span class="mic-icon" id="mic-icon">🎙️</span>
+    </div>
+    <div class="wave-bars wave-hidden" id="wave-bars">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <div class="voice-transcript" id="voice-transcript">
+      Press the microphone, speak, then press it again to stop. Whisper will transcribe your speech locally.
+    </div>
+    <div class="voice-controls">
+      <!-- Language selector hidden: Moondream/Whisper-base perform best in English only.
+           Re-enable once a multilingual model is in place.
+      <select class="lang-selector">
+        <option>🇬🇧 English</option>
+        <option>🇮🇳 Hindi</option>
+        <option>🇲🇽 Español</option>
+        <option>🇫🇷 Français</option>
+      </select>
+      -->
+      <button class="btn btn-ghost" onclick="clearVoice()">Clear</button>
+      <button class="btn btn-accent" onclick="sendVoiceToChat()">Send to Chat →</button>
+    </div>
+    <div class="card" style="width:100%;">
+      <div class="card-label">Voice Stack</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="model-chip selected"><span>Whisper (base)</span><span class="badge green">STT — active</span></div>
+        <div class="model-chip"><span>Piper TTS</span><span class="badge">TTS — pending</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ═══════════════════════════════════════════════════════════
+  // EL FARO API CONFIG
+  // Change this to your node's local IP when other devices connect
+  // over the same network (e.g. "http://192.168.1.42:8000")
+  // ═══════════════════════════════════════════════════════════
+  const FARO_API = `https://${window.location.hostname}:8000`;
+
+  function switchTab(tab) {
+    document.querySelectorAll('.main').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  async function checkApiHealth() {
+    const statusEl = document.getElementById('api-status');
+    const statApiEl = document.getElementById('stat-api');
+    try {
+      const res = await fetch(`${FARO_API}/health`, { signal: AbortSignal.timeout(5000) });
+      const data = await res.json();
+      if (data.status === 'ok') {
+        statusEl.textContent = '● API CONNECTED';
+        statusEl.className = 'api-status connected';
+        statApiEl.textContent = 'connected';
+        return true;
+      }
+      throw new Error('not ok');
+    } catch (err) {
+      statusEl.textContent = '● API OFFLINE';
+      statusEl.className = 'api-status disconnected';
+      statApiEl.textContent = 'unreachable';
+      return false;
+    }
+  }
+  checkApiHealth();
+  setInterval(checkApiHealth, 15000);
+
+  function setPrompt(text) {
+    document.getElementById('chat-input').value = text;
+    document.getElementById('chat-input').focus();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, 'user');
+    input.value = '';
+    sendBtn.disabled = true;
+    showTyping();
+    try {
+      const response = await fetch(`${FARO_API}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || `Server returned ${response.status}`);
+      }
+      const data = await response.json();
+      removeTyping();
+      addMessage(data.response.text, 'ai');
+      document.getElementById('stat-latency').textContent =
+        `${(data.response.duration_ms / 1000).toFixed(1)}s`;
+    } catch (err) {
+      removeTyping();
+      addMessage(
+        `⚠ Could not reach the local AI server (${err.message}). Make sure main.py is running.`,
+        'ai', true
+      );
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  function addMessage(text, role, isError = false) {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="avatar ${role === 'ai' ? 'ai' : 'user-av'}">${role === 'ai' ? 'AI' : 'U'}</div>
+      <div class="bubble ${isError ? 'error-text' : ''}">${escapeHtml(text)}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML.replace(/\n/g, '<br/>');
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg'; div.id = 'typing';
+    div.innerHTML = `<div class="avatar ai">AI</div><div class="bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing');
+    if (el) el.remove();
+  }
+
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.getElementById('preview-img');
+      img.src = ev.target.result;
+      img.style.display = 'block';
+      img.style.marginTop = '14px';
+      runDiagnosis(file);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runDiagnosis(file) {
+    const panel = document.getElementById('diagnosis-content');
+    panel.innerHTML = `<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span> Analyzing with local vision model...`;
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('prompt', 'Identify this crop or plant, describe its condition, detect any disease or pest issues, and give simple practical advice.');
+      const response = await fetch(`${FARO_API}/analyze-image`, { method: 'POST', body: formData });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || `Server returned ${response.status}`);
+      }
+      const data = await response.json();
+      panel.innerHTML = `
+        <div style="font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap;">${escapeHtml(data.analysis.response)}</div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);">
+          Model: ${data.model} · ${(data.analysis.duration_ms / 1000).toFixed(1)}s
+        </div>`;
+    } catch (err) {
+      panel.innerHTML = `<span class="error-text">⚠ Could not reach the local AI server (${err.message}).</span>`;
+    }
+  }
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let lastTranscript = '';
+
+  async function toggleVoice() {
+    if (isRecording) { stopRecording(); } else { await startRecording(); }
+  }
+
+  async function startRecording() {
+    const ring = document.getElementById('voice-ring');
+    const icon = document.getElementById('mic-icon');
+    const transcript = document.getElementById('voice-transcript');
+    const waves = document.getElementById('wave-bars');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : (MediaRecorder.isTypeSupported('audio/ogg') ? 'audio/ogg' : '');
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        await sendAudioForTranscription(blob);
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      ring.classList.add('listening');
+      icon.textContent = '⏹';
+      waves.classList.remove('wave-hidden');
+      transcript.textContent = 'Listening... (Whisper STT will process this once you stop)';
+      transcript.style.color = 'var(--warn)';
+    } catch (err) {
+      transcript.textContent = `⚠ Could not access the microphone (${err.message}). Check browser permissions.`;
+      transcript.className = 'voice-transcript error-text';
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && isRecording) { mediaRecorder.stop(); isRecording = false; }
+    document.getElementById('voice-ring').classList.remove('listening');
+    document.getElementById('mic-icon').textContent = '🎙️';
+    document.getElementById('wave-bars').classList.add('wave-hidden');
+  }
+
+  async function sendAudioForTranscription(blob) {
+    const transcript = document.getElementById('voice-transcript');
+    transcript.textContent = 'Transcribing with local Whisper model...';
+    transcript.style.color = 'var(--muted)';
+    try {
+      const formData = new FormData();
+      formData.append('audio', blob, 'recording.webm');
+      const response = await fetch(`${FARO_API}/transcribe`, { method: 'POST', body: formData });
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || `Server returned ${response.status}`);
+      }
+      const data = await response.json();
+      lastTranscript = data.text.trim();
+      transcript.textContent = lastTranscript || '(No speech detected — try again)';
+      transcript.style.color = 'var(--text)';
+      transcript.className = 'voice-transcript';
+    } catch (err) {
+      transcript.textContent = `⚠ Could not reach the local AI server (${err.message}).`;
+      transcript.className = 'voice-transcript error-text';
+    }
+  }
+
+  function clearVoice() {
+    if (isRecording) stopRecording();
+    lastTranscript = '';
+    document.getElementById('voice-ring').classList.remove('listening');
+    document.getElementById('mic-icon').textContent = '🎙️';
+    document.getElementById('wave-bars').classList.add('wave-hidden');
+    const transcript = document.getElementById('voice-transcript');
+    transcript.textContent = 'Press the microphone, speak, then press it again to stop. Whisper will transcribe your speech locally.';
+    transcript.className = 'voice-transcript';
+  }
+
+  function sendVoiceToChat() {
+    if (!lastTranscript) return;
+    switchTabProgrammatically('chat');
+    document.getElementById('chat-input').value = lastTranscript;
+    sendMessage();
+  }
+
+  function switchTabProgrammatically(tab) {
+    document.querySelectorAll('.main').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.tab')[0].classList.add('active');
+  }
+</script>
+</body>
+</html>
